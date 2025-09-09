@@ -4,6 +4,7 @@
 #include <dirent.h> // POSIX
 #include <stdlib.h>
 #include <string.h>
+#include <stdio.h>
 
 // portable folder struct
 struct Folder_t {

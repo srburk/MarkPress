@@ -2,6 +2,7 @@
 #include <stdio.h>
 
 #include "src/filesystem.h"
+#include "src/frontmatter.h"
 
 const char *outputPathRelative = "/build";
 
@@ -14,6 +15,15 @@ int main() {
 	File_t *file;
 	while ((file = fs_next_file(folder))) {
 		printf("File: %s at %s\n", file->filename, file->path);
+		Frontmatter_t frontmatter;
+		frontmatter.head = NULL;
+		fm_parse_file(&frontmatter, file);
+		
+		const char* title;
+		if ((title = fm_get(&frontmatter, "title"))) {
+			printf("Title: %s\n", title);
+		}		
+		
 		fs_close_file(file);
 	}
 	
