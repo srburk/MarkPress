@@ -3,6 +3,7 @@ title: Pistachio
 date: 08-17-2025
 summary: Lightweight Raspberry Pi setup for RSS/DNS service.
 draft: true
+tags: post,raspberry-pi
 ---
 
 ## Pre Outline

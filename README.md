@@ -9,7 +9,7 @@ C is fun! C is powerful, C is flexible, C will work forever.
 
 ## Design Methodology
 
-**Primitive:** Every page is a file
+**Primitive:** Every page is a file, everything is a tag
 
 Dynamic injection into templates based on markdown. The program is a mapper that takes in markdown / txt files and puts them inside html templates.
 

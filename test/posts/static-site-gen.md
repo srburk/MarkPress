@@ -4,6 +4,7 @@ title: 'Building a Static Site Generator in Python'
 date: 08-16-2025
 summary: 'Writing a static site generator for this website.'
 draft: false
+tags: post
 ---
 
 ## TLDR

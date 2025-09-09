@@ -8,6 +8,8 @@ typedef struct KVNode_t KVNode_t;
 
 typedef struct {
 	KVNode_t *head;
+	const char **tags;
+	int tag_count;
 } Frontmatter_t;
 
 void fm_parse_file(Frontmatter_t *fm, File_t *file);
