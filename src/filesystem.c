@@ -50,7 +50,7 @@ File_t *fs_next_file(Folder_t *folder) {
 	return NULL;
 }
 
-void fs_close_file(File_t *file) {
+void fs_free_file(File_t *file) {
 	if (!file) return;
 	if (file->filename) free(file->filename);
 	if (file->path) free(file->path);

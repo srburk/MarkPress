@@ -13,12 +13,20 @@ typedef struct {
 
 typedef struct {
 	
-// 	Page_t 
+	Page_t *pages;
+	int count;
+    int capacity;
 
 } MarkPressContext_t;
+
+void context_init(MarkPressContext_t *context);
+void context_add_page(MarkPressContext_t *context, Page_t page);
+void context_free(MarkPressContext_t *context);
 
 // static void mp_context_add(MarkPressContext_t *context) {
 // 	
 // }
+
+// get_tag_pages(MarkPressContext_t *context)
 
 #endif
