@@ -33,7 +33,7 @@ tags: post,raspberry-pi
     
 ## DietPi
 
-[This is malformed](https://sakldjflsadjflkj%
+[This is malfo]rmed](https://sakldjflsadjflkj%
 
 Simple, fast, and efficient. Boom boom boom. Opted for dropbear as the ssh client because it's lightweight.
 

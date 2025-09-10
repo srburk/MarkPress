@@ -19,15 +19,13 @@ static char *seek_next_char_matching(char **p, const char c) {
 // write link to file and return pointer to end of link
 static char *render_link(char *p, FILE *outfile) {
 	// first check if valid by checkpointing
-	printf("\nRendering link: %s", p);
+
 	char *start = p;
 	
 	char *close_bracket;
 	if (!(close_bracket = seek_next_char_matching(&p, ']'))) return start;
 	p++;
-	
-	printf("found closing bracket %li char from start\n", close_bracket - start);
-	
+		
 	if (*p != '(') return start;
 	char *open_link = p;
 
@@ -83,6 +81,41 @@ static void render_line(char *p, FILE *outfile) {
 	}
 }
 
+// STATEs last through lines so header does not count, examples are lists, code blocks, etc.
+typedef enum {
+	DEFAULT, UNORDERED_LIST, CODE_BLOCK
+} MarkdownState_t;
+
+static void state_transition(MarkdownState_t *state, MarkdownState_t next, FILE *outfile) {
+	// state transitions handle different
+	
+	switch (*state) {
+		case CODE_BLOCK:
+			if (next == CODE_BLOCK) return;
+			fputs("</pre>\n\t</code>\n", outfile);
+			break;
+		case UNORDERED_LIST:
+			if (next == UNORDERED_LIST) return;
+			fputs("</ul>\n", outfile);
+			break;
+		default:
+			break;
+	}
+	// first invocation from defualt
+	switch (next) {
+		case UNORDERED_LIST:
+			fputs("<ul>\n", outfile);
+			break;
+		case CODE_BLOCK:
+			fputs("<pre>\n\t<code>\n", outfile);
+			break;
+		default:
+			break;
+	}
+	
+	*state = next;
+}
+
 void render_markdown(File_t file_in, FILE *outfile) {
 
 	if (!outfile) return;
@@ -90,11 +123,17 @@ void render_markdown(File_t file_in, FILE *outfile) {
 	FILE *fp = fopen(file_in.path, "r");
 	if (!fp) return;
 	
+	MarkdownState_t state = DEFAULT;
+	
 	char line_buffer[LINE_BUFFER_SIZE];
 	while (fgets(line_buffer, sizeof(line_buffer), fp)) {
 		char *p = line_buffer;
 		if (*p == '\0' || *p == '\n') continue;
-		while (*p == ' ' || *p == '\t') p++; // trim leading whitespace
+		
+		if (state == CODE_BLOCK && *p != '`') { 
+			fputs(p, outfile);
+			continue; // bypass rendering if in code block
+		}
 		
 		size_t len = strlen(p);
 		if (len > 0 && p[len-1] == '\n') p[len-1] = '\0'; // trim newline
@@ -102,20 +141,34 @@ void render_markdown(File_t file_in, FILE *outfile) {
 		// first character check
 		switch (*p) {
 			case '`':
-				printf("Code\n");
+				// count to 3, this is just the start of a line
+				if (*(p + 1) != '`' && *(p + 2) != '`') { render_line(p, outfile); break; };
+				
+				if (state == CODE_BLOCK) {
+					state_transition(&state, DEFAULT, outfile);
+				} else {
+					state_transition(&state, CODE_BLOCK, outfile);
+				}
 				break;
 			case '#':
 				render_header(p, outfile);
 				break;
 			case '*':
+				state_transition(&state, UNORDERED_LIST, outfile);
+				
 				fputs("<li>", outfile);
 				render_line(++p, outfile);
 				fputs("</li>", outfile);
 				break;
 			default:
-				fputs("<p>", outfile);
-				render_line(p, outfile);
-				fputs("</p>", outfile);
+				if (state == CODE_BLOCK) {
+					fputs(p, outfile);
+				} else {
+					state_transition(&state, DEFAULT, outfile);
+					fputs("<p>", outfile);
+					render_line(p, outfile);
+					fputs("</p>", outfile);
+				}
 		}
 		
 		// finish off line

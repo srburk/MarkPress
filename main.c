@@ -56,7 +56,7 @@ int main(int argc, char *argv[]) {
 						 + 1 /*null*/;		
 		char *outputPath = malloc(output_path_len);
 		snprintf(outputPath, output_path_len, "%s/%s.html", outputPathRelative, page.file.filename);
-		FILE *output = fopen(outputPath, "w");
+		FILE *output = fopen(outputPath, "wb");
 		if (!output) printf("Failed to open output file: %s", outputPath);
 		free(outputPath);
 	
