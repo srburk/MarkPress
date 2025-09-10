@@ -1,7 +1,7 @@
 NAME = markpress
 CC = clang
 C_FLAGS = -g -O0 -Wall -Wextra -Wwrite-strings -Wswitch-default
-SRCS = 	main.c src/filesystem.c src/frontmatter.c src/template.c src/markpress.c
+SRCS = 	main.c src/filesystem.c src/frontmatter.c src/template.c src/markpress.c src/markdown.c
 LINKER_FLAGS =
 BUILD_DIR = ./build
 

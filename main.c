@@ -10,14 +10,23 @@
 
 const char *outputPathRelative = "build";
 
-int main() {
-	
-// 	Main mode of operation, point at a folder and say go
+int main(int argc, char *argv[]) {
 
+	if (argc < 2) {
+		fprintf(stderr, "Usage: %s <input_path>\n", argv[0]);
+		return 1;
+	}
+	const char *input_path = argv[1];
+	
+	printf("Opening folder %s\n", input_path);
+	Folder_t *folder = fs_open_folder(input_path);
+	if (!folder) {
+		fprintf(stderr, "Failed to open folder: %s\n", input_path);
+		return 1;
+	}
+	
 	MarkPressContext_t context;
 	context_init(&context);
-
-	Folder_t *folder = fs_open_folder("test/posts");
 	
 	File_t *file_ptr;
 	while ((file_ptr = fs_next_file(folder))) {
@@ -51,7 +60,7 @@ int main() {
 		if (!output) printf("Failed to open output file: %s", outputPath);
 		free(outputPath);
 	
-		process_template(template, output, &context, &page.fm);
+		process_template(template, output, &context, page);
 		
 		fclose(template);
 		fclose(output);	

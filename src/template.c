@@ -1,6 +1,7 @@
 
 #include <string.h>
 #include "template.h"
+#include "markdown.h"
 
 #define KEY_BUFFER_SIZE 128
 #define TAG_BUFFER_SIZE 128
@@ -10,7 +11,7 @@
 // 	
 // }
 
-void process_template(FILE *in, FILE *out, MarkPressContext_t *context, Frontmatter_t *fm) {
+void process_template(FILE *in, FILE *out, MarkPressContext_t *context, Page_t page) {
 
 	char c;
     while ((c = fgetc(in)) != EOF) {
@@ -75,8 +76,13 @@ void process_template(FILE *in, FILE *out, MarkPressContext_t *context, Frontmat
                 key[i++] = c;
             }
             key[i] = '\0';
+            
+            if (strncmp("content", key, strlen("content")) == 0) {
+            	// attempt markdown render
+            	render_markdown(page.file, out);
+            }
 
-            const char *val = fm_get(fm, key);
+            const char *val = fm_get(&page.fm, key);
             if (val) {
             	fputs(val, out);
             } else {

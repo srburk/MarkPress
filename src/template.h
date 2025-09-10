@@ -6,6 +6,6 @@
 #include "markpress.h"
 #include <stdio.h>
 
-void process_template(FILE *in, FILE *out, MarkPressContext_t *context, Frontmatter_t *fm);
+void process_template(FILE *in, FILE *out, MarkPressContext_t *context, Page_t page);
 
 #endif
