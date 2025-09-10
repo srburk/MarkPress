@@ -51,6 +51,33 @@ static char *render_link(char *p, FILE *outfile) {
     return close_link;
 }
 
+static char *render_bold(char *p, FILE *outfile) {
+
+	char *start = p;
+	char *close_asterisk;
+	if (!(close_asterisk = seek_next_char_matching(&p, '*'))) return start; // no matches period
+	
+	// if we are here and never get past, italics
+	
+	if (!(close_asterisk = seek_next_char_matching(&p, '*'))) return start; // match 2!
+	
+	fputs("<strong>", outfile);
+
+	p = start;
+	size_t text_len = close_asterisk - p;
+    char *text = malloc(text_len + 1);
+    memcpy(text, p, text_len);
+    text[text_len] = '\0';
+        
+    fputs(text, outfile);
+	fputs("</strong>", outfile);
+	
+	free(text);
+	
+	return close_asterisk + 2;
+	
+}
+
 static void render_header(char *p, FILE *outfile) {
 	int header_count = 1; // start at 1
 	while (*p == '#') { header_count++; p++; };
@@ -68,11 +95,19 @@ static void render_line(char *p, FILE *outfile) {
 
 	while (*p == ' ' || *p == '\t') p++; // trim leading whitespace
 		
+	int asterisk_count;
 	while (*p != '\0' && *p != '\n') {
 		switch (*p) {
 		case '[': // start link comprehension which is if there is a closing ] immediately followed by a closed ()
 			p = render_link(p, outfile);
  			break;
+ 		case '*': // start bold / italics comprehension, 1 is italics, 2 is bold
+ 			asterisk_count = 0;
+ 			while (*p == '*') { asterisk_count++; p++; };
+ 			// act on count
+ 			if (asterisk_count == 2) {
+ 				p = render_bold(p, outfile);
+ 			}
 		default:
 			fputc(*p, outfile);
 			break;
@@ -86,13 +121,17 @@ typedef enum {
 	DEFAULT, UNORDERED_LIST, CODE_BLOCK
 } MarkdownState_t;
 
+// typedef struct {
+// 	MarkdownS
+// } MarkdownContext_t;
+
 static void state_transition(MarkdownState_t *state, MarkdownState_t next, FILE *outfile) {
 	// state transitions handle different
 	
 	switch (*state) {
 		case CODE_BLOCK:
 			if (next == CODE_BLOCK) return;
-			fputs("</pre>\n\t</code>\n", outfile);
+			fputs("\t</code>\n</pre>\n", outfile);
 			break;
 		case UNORDERED_LIST:
 			if (next == UNORDERED_LIST) return;
@@ -124,10 +163,20 @@ void render_markdown(File_t file_in, FILE *outfile) {
 	if (!fp) return;
 	
 	MarkdownState_t state = DEFAULT;
+	int barrier_count = 0;
 	
 	char line_buffer[LINE_BUFFER_SIZE];
 	while (fgets(line_buffer, sizeof(line_buffer), fp)) {
 		char *p = line_buffer;
+
+		// skip frontmatter
+		if (barrier_count < 2) {
+			if (strncmp(p, "---", 3) == 0) {
+				barrier_count++;
+			}
+			continue;
+		}
+		
 		if (*p == '\0' || *p == '\n') continue;
 		
 		if (state == CODE_BLOCK && *p != '`') { 
@@ -151,6 +200,7 @@ void render_markdown(File_t file_in, FILE *outfile) {
 				}
 				break;
 			case '#':
+				state_transition(&state, DEFAULT, outfile);
 				render_header(p, outfile);
 				break;
 			case '*':
